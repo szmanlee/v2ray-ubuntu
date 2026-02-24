@@ -1,0 +1,26 @@
+{
+  "log": {"loglevel": "warning"},
+  "inbounds": [
+    {"tag": "socks", "port": 10808, "listen": "127.0.0.1", "protocol": "socks"},
+    {"tag": "http", "port": 10808, "listen": "127.0.0.1", "protocol": "http"}
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy",
+      "protocol": "vless",
+      "settings": {"vnext": [{"address": "vless9.szmanlee.eu.org", "port": 443, "users": [{"id": "b0ed6b6c-9606-4be6-bc53-6a32842e26ea", "encryption": "none"}]}]},
+      "streamSettings": {"network": "ws", "security": "tls", "wsSettings": {"path": "/?ed=2560"}}
+    },
+    {"tag": "direct", "protocol": "freedom", "settings": {}},
+    {"tag": "block", "protocol": "blackhole", "settings": {}}
+  ],
+  "routing": {
+    "domainStrategy": "IPIfNonMatch",
+    "rules": [
+      {"type": "field", "domain": ["geosite:cn"], "outboundTag": "direct"},
+      {"type": "field", "ip": ["geoip:private", "geoip:cn"], "outboundTag": "direct"},
+      {"type": "field", "domain": ["geosite:geolocation-!cn"], "outboundTag": "proxy"},
+      {"type": "field", "ip": ["geoip:!cn"], "outboundTag": "proxy"}
+    ]
+  }
+}
